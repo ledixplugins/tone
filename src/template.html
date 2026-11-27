@@ -1,13 +1,18 @@
 <!DOCTYPE html>
+<!-- AURA Tone — © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-TN-TRG-2026 -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="Thiago R. Galvão">
+<meta name="copyright" content="© 2026 Thiago R. Galvão. Todos os direitos reservados.">
+<meta name="generator" content="AURA-TN-TRG-2026">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a09">
 <title>AURA Tone — descubra o tom da música</title>
 <link rel="icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230E1318'/%3E%3Ccircle cx='256' cy='256' r='178' fill='none' stroke='%2333414C' stroke-width='10' stroke-dasharray='2 26.4' stroke-linecap='round' transform='rotate(135 256 256)'/%3E%3Ccircle cx='256' cy='256' r='150' fill='%23151D25' stroke='%23263340' stroke-width='4'/%3E%3Cpath d='M146 300 C 190 300, 204 212, 256 212 S 322 300, 366 300' fill='none' stroke='%234FD1F0' stroke-width='14' stroke-linecap='round'/%3E%3Cpolyline points='176,342 256,150 336,342' fill='none' stroke='%23ECEEF1' stroke-width='30'/%3E%3Ccircle cx='256' cy='70' r='12' fill='%23FFAB2E'/%3E%3C/svg%3E">
 <style>
-/* AURA Tone — identidade da família AURA (mesma do Aura Pad):
+/* © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-TN-TRG-2026
+   AURA Tone — identidade da família AURA (mesma do Aura Pad):
    painel grafite, laterais de madeira, visor OLED ciano, âmbar para o que está ligado, knobs prateados.
    Regra de ouro: tudo cabe na tela, nada rola. Sem backdrop-filter e sem sombras animadas (desempenho). */
 :root{
@@ -156,10 +161,12 @@ main{flex:1 1 auto;min-height:0;min-width:0;display:grid;grid-template-columns:m
 .chip small{display:block;font-size:9px;color:var(--oled-dim);font-weight:500;text-shadow:none}
 .chip.fora{color:#8f7a76;text-shadow:none}
 .vazio-txt{font-size:12px;color:var(--faint);line-height:1.4}
+.about{flex:none;text-align:center;font-size:9.5px;letter-spacing:.08em;color:var(--faint);line-height:1}
 
 /* telas curtas (celular deitado) */
 @media (max-height:460px){
   :root{--gap:6px}
+  .about{display:none}
   body{padding-top:calc(var(--st) + 6px);padding-bottom:calc(var(--sb) + 6px)}
   .brand .sub{display:none}
   .oled{min-height:38px;padding:3px 10px}
@@ -282,6 +289,7 @@ main{flex:1 1 auto;min-height:0;min-width:0;display:grid;grid-template-columns:m
     </section>
   </div>
 </main>
+<small class="about">AURA Tone · criado por Thiago R. Galvão · © 2026 · Todos os direitos reservados</small>
 
 <div id="rotate" aria-live="polite">
   <svg class="rot-ic" viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="44" rx="4"/><path d="M29 44h6"/><path d="M8 40a24 24 0 0 0 20 16" /><path d="M24 52l4 4-5 3"/></svg>
@@ -297,6 +305,9 @@ main{flex:1 1 auto;min-height:0;min-width:0;display:grid;grid-template-columns:m
 <script>
 (function(){
   'use strict';
+  /* © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-TN-TRG-2026 */
+  var AURA_AUTOR = 'Thiago R. Galvão', AURA_ANO = 2026, AURA_ID = 'AURA-TN-TRG-2026';
+  try { console.log('%cAURA TONE%c © ' + AURA_ANO + ' ' + AURA_AUTOR + ' — todos os direitos reservados', 'font-weight:700;color:#ffab2e', ''); } catch (e) {}
   var $ = function(id){ return document.getElementById(id); };
   var FFT = 16384, PASSO = 50;
   var ctx = null, analyser = null, fonte = null, stream = null, rodando = false, modoDemo = false;

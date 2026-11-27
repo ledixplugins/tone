@@ -1,4 +1,5 @@
-/* AURA TONE — motor de análise (sem dependências). Funciona no navegador e no Node. */
+/* AURA Tone — motor de análise (sem dependências). Funciona no navegador e no Node.
+   © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-TN-TRG-2026 */
 var NOMES_SUST = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 var NOMES_BEM = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 var LETRAS = ['C','D','E','F','G','A','B'];

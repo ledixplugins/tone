@@ -1,3 +1,4 @@
+// AURA Tone — © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-TN-TRG-2026
 const E = require('../src/engine.js');
 const SR = 48000, N = 16384, BIN = SR / N;
 
