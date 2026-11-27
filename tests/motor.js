@@ -121,3 +121,13 @@ function casos(){
 }
 casos();
 console.log('\nOK:', ok, 'Falhas:', falhas);
+
+// leitor de link do YouTube
+{
+  const casos = { 'https://www.youtube.com/watch?v=dQw4w9WgXcQ':'dQw4w9WgXcQ', 'https://youtu.be/dQw4w9WgXcQ?si=abc':'dQw4w9WgXcQ', 'youtube.com/shorts/dQw4w9WgXcQ':'dQw4w9WgXcQ',
+    'https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=30s':'dQw4w9WgXcQ', 'https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=x':'dQw4w9WgXcQ',
+    'https://www.youtube.com/embed/dQw4w9WgXcQ':'dQw4w9WgXcQ', 'https://www.youtube.com/live/dQw4w9WgXcQ?feature=share':'dQw4w9WgXcQ', 'dQw4w9WgXcQ':'dQw4w9WgXcQ',
+    'https://www.youtube.com/watch?v=curto':null, 'https://exemplo.com/watch?v=dQw4w9WgXcQ':null, '':null, 'texto qualquer':null };
+  let f2 = 0; for (const [k, v] of Object.entries(casos)) if (E.idYoutube(k) !== v) { f2++; console.log('FALHA idYoutube', k); }
+  console.log(f2 ? 'FALHA' : 'OK   ', 'leitor de link do YouTube (' + Object.keys(casos).length + ' casos)');
+}

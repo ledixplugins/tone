@@ -6,6 +6,21 @@ var LETRAS = ['C','D','E','F','G','A','B'];
 var LETRA_PC = [0,2,4,5,7,9,11];
 var SOLFEJO = {C:'Dó',D:'Ré',E:'Mi',F:'Fá',G:'Sol',A:'Lá',B:'Si'};
 
+/* Extrai o ID de 11 caracteres de um link do YouTube (watch, youtu.be, shorts, embed, live, music). */
+function idYoutube(texto){
+  var s = String(texto || '').trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  var u;
+  try { u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s); } catch (e) { return null; }
+  var h = u.hostname.toLowerCase().replace(/^(www\.|m\.|music\.)/, ''), id = null, p;
+  if (h === 'youtu.be') id = u.pathname.split('/')[1];
+  else if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
+    if (u.pathname === '/watch') id = u.searchParams.get('v');
+    else { p = u.pathname.match(/^\/(shorts|embed|live|v)\/([^\/?#]+)/); if (p) id = p[2]; }
+  }
+  return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
 function mod12(n){ return ((n % 12) + 12) % 12; }
 
 /* ---------- Escalas e grafia correta ---------- */
@@ -398,5 +413,5 @@ function criarMotor(opcoes){
 if (typeof module !== 'undefined') {
   module.exports = { criarMotor:criarMotor, calcularTom:calcularTom, campoHarmonico:campoHarmonico, PROGRESSOES:PROGRESSOES,
     grauDe:grauDe, progressaoTocada:progressaoTocada, nomeNoTom:nomeNoTom, nomeTonica:nomeTonica, escala:escala,
-    analisarQuadro:analisarQuadro, melhorAcorde:melhorAcorde, NOMES_SUST:NOMES_SUST, mod12:mod12, TONICAS_MAIOR:TONICAS_MAIOR, TONICAS_MENOR:TONICAS_MENOR };
+    analisarQuadro:analisarQuadro, idYoutube:idYoutube, melhorAcorde:melhorAcorde, NOMES_SUST:NOMES_SUST, mod12:mod12, TONICAS_MAIOR:TONICAS_MAIOR, TONICAS_MENOR:TONICAS_MENOR };
 }
