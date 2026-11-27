@@ -24,7 +24,7 @@ jobs:
       - name: Montar o site (só o que o app precisa)
         run: |
           mkdir _site
-          cp index.html icon.svg _site/
+          cp index.html icon.svg icon-180.png icon-512.png _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
