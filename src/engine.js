@@ -111,28 +111,26 @@ function acharPicos(db, binHz, fmin, fmax, faixaDb){
 
 /* ---------- Altura (YIN) ---------- */
 function yin(x, sr, fmin, fmax){
+  /* desempenho: calcula a diferença só até achar a nota (resultado idêntico ao cálculo completo) */
   var N = x.length;
   var tauMax = Math.min(Math.floor(sr / fmin), Math.floor(N / 2) - 1);
   var tauMin = Math.max(2, Math.floor(sr / fmax));
   var W = N - tauMax - 1;
   if (W < 256) return { f:0, claridade:0 };
-  var d = new Float32Array(tauMax + 1), cm = new Float32Array(tauMax + 1);
-  var t, j;
+  var d = new Float32Array(tauMax + 2), cm = new Float32Array(tauMax + 2);
+  var run = 0, t, j, s, df, tau = -1;
+  cm[0] = 1;
   for (t = 1; t <= tauMax; t++) {
-    var s = 0;
-    for (j = 0; j < W; j++) { var df = x[j] - x[j + t]; s += df * df; }
-    d[t] = s;
-  }
-  var run = 0; cm[0] = 1;
-  for (t = 1; t <= tauMax; t++) { run += d[t]; cm[t] = run > 0 ? d[t] * t / run : 1; }
-  var tau = -1;
-  for (t = tauMin; t < tauMax; t++) {
-    if (cm[t] < 0.15) { while (t + 1 < tauMax && cm[t + 1] < cm[t]) t++; tau = t; break; }
+    s = 0;
+    for (j = 0; j < W; j++) { df = x[j] - x[j + t]; s += df * df; }
+    d[t] = s; run += d[t]; cm[t] = run > 0 ? d[t] * t / run : 1;
+    if (t > tauMin && t - 1 < tauMax && cm[t - 1] < 0.15 && !(cm[t] < cm[t - 1])) { tau = t - 1; break; }
   }
   if (tau < 0) {
     var mn = 1e9; for (t = tauMin; t < tauMax; t++) if (cm[t] < mn) { mn = cm[t]; tau = t; }
     if (mn > 0.4) return { f:0, claridade:0 };
   }
+  /* primeiro ponto abaixo do limiar seguido da descida: igual à versão completa */
   var a = cm[tau - 1], b = cm[tau], c = cm[tau + 1];
   var den = a - 2 * b + c, off = den !== 0 ? 0.5 * (a - c) / den : 0;
   return { f:sr / (tau + off), claridade:Math.max(0, 1 - cm[tau]) };

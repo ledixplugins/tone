@@ -462,28 +462,26 @@ function acharPicos(db, binHz, fmin, fmax, faixaDb){
 
 /* ---------- Altura (YIN) ---------- */
 function yin(x, sr, fmin, fmax){
+  /* desempenho: calcula a diferença só até achar a nota (resultado idêntico ao cálculo completo) */
   var N = x.length;
   var tauMax = Math.min(Math.floor(sr / fmin), Math.floor(N / 2) - 1);
   var tauMin = Math.max(2, Math.floor(sr / fmax));
   var W = N - tauMax - 1;
   if (W < 256) return { f:0, claridade:0 };
-  var d = new Float32Array(tauMax + 1), cm = new Float32Array(tauMax + 1);
-  var t, j;
+  var d = new Float32Array(tauMax + 2), cm = new Float32Array(tauMax + 2);
+  var run = 0, t, j, s, df, tau = -1;
+  cm[0] = 1;
   for (t = 1; t <= tauMax; t++) {
-    var s = 0;
-    for (j = 0; j < W; j++) { var df = x[j] - x[j + t]; s += df * df; }
-    d[t] = s;
-  }
-  var run = 0; cm[0] = 1;
-  for (t = 1; t <= tauMax; t++) { run += d[t]; cm[t] = run > 0 ? d[t] * t / run : 1; }
-  var tau = -1;
-  for (t = tauMin; t < tauMax; t++) {
-    if (cm[t] < 0.15) { while (t + 1 < tauMax && cm[t + 1] < cm[t]) t++; tau = t; break; }
+    s = 0;
+    for (j = 0; j < W; j++) { df = x[j] - x[j + t]; s += df * df; }
+    d[t] = s; run += d[t]; cm[t] = run > 0 ? d[t] * t / run : 1;
+    if (t > tauMin && t - 1 < tauMax && cm[t - 1] < 0.15 && !(cm[t] < cm[t - 1])) { tau = t - 1; break; }
   }
   if (tau < 0) {
     var mn = 1e9; for (t = tauMin; t < tauMax; t++) if (cm[t] < mn) { mn = cm[t]; tau = t; }
     if (mn > 0.4) return { f:0, claridade:0 };
   }
+  /* primeiro ponto abaixo do limiar seguido da descida: igual à versão completa */
   var a = cm[tau - 1], b = cm[tau], c = cm[tau + 1];
   var den = a - 2 * b + c, off = den !== 0 ? 0.5 * (a - c) / den : 0;
   return { f:sr / (tau + off), claridade:Math.max(0, 1 - cm[tau]) };
@@ -832,12 +830,29 @@ function criarMotor(opcoes){
       ctx = new AC();
       analyser = ctx.createAnalyser();
       analyser.fftSize = FFT; analyser.smoothingTimeConstant = 0;
+      /* Safari: a análise só roda se o caminho chegar à saída — ligado em volume ZERO, nada sai no som */
+      var mudo = ctx.createGain(); mudo.gain.value = 0; analyser.connect(mudo); mudo.connect(ctx.destination);
       dbBuf = new Float32Array(analyser.frequencyBinCount);
       tBuf = new Float32Array(FFT);
     }
     if (ctx.state === 'suspended') ctx.resume();
   }
+  /* ---------- palco: tela acesa, retomada do áudio e queda do microfone ---------- */
+  var wake = null;
+  function manterTela(){ try { if (navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(function(w){ wake = w; w.addEventListener('release', function(){ wake = null; }); }).catch(function(){}); } catch(e){} }
+  function soltarTela(){ try { if (wake) wake.release(); } catch(e){} wake = null; }
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState !== 'visible' || !rodando) return;
+    manterTela();
+    if (ctx && ctx.state !== 'running') ctx.resume().catch(function(){});
+    requestAnimationFrame(laco);
+  });
+  function vigiarAudio(){
+    if (!ctx || ctx._vigiado) return; ctx._vigiado = true;
+    ctx.onstatechange = function(){ if (rodando && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(function(){}); };
+  }
   function pararFonte(){
+    soltarTela();
     if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
     demoNos.forEach(function(n){ try { n.stop(); } catch(e){} }); demoNos = [];
     if (fonte) { try { fonte.disconnect(); } catch(e){} fonte = null; }
@@ -855,6 +870,8 @@ function criarMotor(opcoes){
     navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1 } })
       .then(function(s){
         stream = s; fonte = ctx.createMediaStreamSource(s); fonte.connect(analyser);
+        manterTela(); vigiarAudio();
+        s.getAudioTracks().forEach(function(tr){ tr.addEventListener('ended', function(){ if (rodando && !modoYT && !modoDemo) { pararFonte(); msg('Microfone desconectado. Toque em OUVIR de novo.', true); } }); });
         rodando = true; modoDemo = false; modoYT = false; motor.zerar(); tomMostrado = ''; botoes();
         msg('Ouvindo… deixe a música tocar');
         requestAnimationFrame(laco);
@@ -874,7 +891,7 @@ function criarMotor(opcoes){
     var campo = campoHarmonico(t, modo);
     var graus = modo === 'maior' ? [0,4,5,3] : [0,5,2,6];
     var passo = 0;
-    var saida = ctx.createGain(); saida.gain.value = 0.18; saida.connect(analyser); saida.connect(ctx.destination);
+    var saida = ctx.createGain(); saida.gain.value = 0.18; saida.connect(analyser); /* palco: o teste não sai no som (só alimenta a análise) */
     fonte = saida;
     function tocar(){
       var c = campo[graus[passo % graus.length]]; passo++;
@@ -956,8 +973,10 @@ function criarMotor(opcoes){
   }
 
   /* ---------- laço principal ---------- */
+  var lacoId = 0;
   function laco(agora){
     if (!rodando) return;
+    cancelAnimationFrame(lacoId);
     if (agora - ultimoPasso >= PASSO) {
       ultimoPasso = agora;
       analyser.getFloatFrequencyData(dbBuf);
@@ -965,7 +984,7 @@ function criarMotor(opcoes){
       var r = motor.processar(dbBuf, ctx.sampleRate / FFT, tBuf.subarray(FFT - 4096), ctx.sampleRate);
       desenhar(r);
     }
-    requestAnimationFrame(laco);
+    lacoId = requestAnimationFrame(laco);
   }
 
   /* ---------- desenho ---------- */
@@ -976,7 +995,7 @@ function criarMotor(opcoes){
     $('nivel').style.width = (nv * 100) + '%';
     $('oledLed').className = 'led ' + (r.sinal ? 'on' : 'wait');
     var max = Math.max.apply(null, motor.chromaSuave) || 1;
-    for (var i = 0; i < 12; i++) barras[i].style.height = Math.max(2, 100 * motor.chromaSuave[i] / max) + '%';
+    for (var i = 0; i < 12; i++) { var hh = Math.round(Math.max(2, 100 * motor.chromaSuave[i] / max)); if (barras[i]._h !== hh) { barras[i]._h = hh; barras[i].style.height = hh + '%'; } }
     var n = $('nota'), cm = $('centsMarca'), ct = $('centsTxt');
     if (r.sinal && r.mono) {
       n.textContent = fmt(motor.tom ? nomeNoTom(r.nota, '', motor.tom) : NOMES_SUST[r.nota]); n.classList.remove('off');
@@ -1002,9 +1021,13 @@ function criarMotor(opcoes){
     else if (motor.tom) msg(modoDemo ? 'Teste: progressão de exemplo' : (modoYT ? 'YouTube: ' + Math.floor(motor.tempoSinalMs / 1000) + ' s analisados' : 'Tom identificado'));
   }
 
+  var tomCache = '';
   function desenharTom(){
     var el = $('tomNome');
-    if (!motor.tom || !motor.cands) { el.textContent = '—'; $('tomConf').innerHTML = '&nbsp;'; $('tomBarra').style.width = '0'; return; }
+    if (!motor.tom || !motor.cands) { if (tomCache !== '-') { tomCache = '-'; el.textContent = '—'; $('tomConf').innerHTML = '&nbsp;'; $('tomBarra').style.width = '0'; } return; }
+    /* desempenho: só redesenha quando o resultado muda (antes era 20x por segundo) */
+    var ck = motor.cands; if (ck === desenharTom._c && tomCache === nomeTom(motor.tom) + solfejo) return;
+    desenharTom._c = ck; tomCache = nomeTom(motor.tom) + solfejo;
     var atual = motor.cands.filter(function(c){ return c.tonica === motor.tom.tonica && c.modo === motor.tom.modo; })[0];
     var p = atual ? atual.prob : 0;
     var nivel = p >= 0.6 ? 'alta' : (p >= 0.3 ? 'média' : 'baixa');
@@ -1117,7 +1140,7 @@ function criarMotor(opcoes){
   $('modalYT').addEventListener('pointerdown', function(e){ if (e.target === $('modalYT') && !$('modalYT').classList.contains('fechado')) fecharLink(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') fecharLink(); });
   $('btnZerar').onclick = function(){
-    motor.zerar(); tomMostrado = ''; nomesCache = ''; construirCampo(); construirProgs();
+    motor.zerar(); tomMostrado = ''; nomesCache = ''; tomCache = ''; construirCampo(); construirProgs();
     $('tocados').innerHTML = '<span class="vazio-txt">Os acordes detectados aparecem aqui, com o grau no tom.</span>';
     $('tomNome').textContent = '—'; $('tomConf').innerHTML = '&nbsp;'; $('tomBarra').style.width = '0'; $('tomAlts').textContent = 'Ainda sem informação suficiente.';
     oledPrincipal('AURA TONE'); msg(rodando ? 'Zerado. Ouvindo de novo…' : MSG_INICIAL);
@@ -1129,7 +1152,7 @@ function criarMotor(opcoes){
       b.onclick = function(){ cb(+b.dataset.v); Array.prototype.forEach.call(el.children, function(x){ x.classList.toggle('on', x === b); }); salvar(); };
     });
   }
-  function aplicarNotacao(){ rotulosChroma(); tomMostrado = ''; nomesCache = ''; construirCampo(); construirProgs(); if (motor.tom) desenharTom(); }
+  function aplicarNotacao(){ tomCache = ''; rotulosChroma(); tomMostrado = ''; nomesCache = ''; construirCampo(); construirProgs(); if (motor.tom) desenharTom(); }
   carregar();
   seg('segNot', solfejo ? 1 : 0, function(v){ solfejo = !!v; aplicarNotacao(); });
   seg('segCampo', sete ? 1 : 0, function(v){ sete = !!v; construirCampo(); desenharCampo(); });
