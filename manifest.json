@@ -1,0 +1,16 @@
+{
+ "name": "AURA Tone",
+ "short_name": "AURA Tone",
+ "description": "Descubra o tom da música enquanto ela toca.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#0b0a09",
+ "theme_color": "#0b0a09",
+ "icons": [
+  { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+  { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+ ]
+}

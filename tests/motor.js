@@ -131,3 +131,21 @@ console.log('\nOK:', ok, 'Falhas:', falhas);
   let f2 = 0; for (const [k, v] of Object.entries(casos)) if (E.idYoutube(k) !== v) { f2++; console.log('FALHA idYoutube', k); }
   console.log(f2 ? 'FALHA' : 'OK   ', 'leitor de link do YouTube (' + Object.keys(casos).length + ' casos)');
 }
+
+// afinação de referência e trava do tom
+{
+  let f3 = 0;
+  const sen = (f) => { const b = new Float32Array(N); for (let k = 1; k <= 6; k++) for (let i = 0; i < N; i++) b[i] += 0.3 / k * Math.sin(2 * Math.PI * f * k * i / SR); return b; };
+  E.definirLa(442);
+  let b = sen(442), r = E.analisarQuadro(espectro(b), BIN, b.subarray(N - 4096), SR, -78);
+  if (!(r.mono && E.NOMES_SUST[r.nota] === 'A' && Math.abs(r.cents) <= 3)) { f3++; console.log('FALHA Lá 442: cents', r.cents); }
+  E.definirLa(440);
+  b = sen(442); r = E.analisarQuadro(espectro(b), BIN, b.subarray(N - 4096), SR, -78);
+  if (!(r.mono && r.cents >= 5 && r.cents <= 10)) { f3++; console.log('FALHA Lá 440 com 442 Hz: cents', r.cents); }
+  const m = simular(7, 'maior', [0,4,5,3], 2); const antes = nome(m);
+  m.travado = true;
+  const campo = E.campoHarmonico(2, 'maior'); const tr = [0,4,5,3].map(g => gerar(acordeMidi(campo[g].raiz, campo[g].q), 0, SR * 3, 0.3));
+  for (let pos = N; pos < SR * 16; pos += 2400) { const j = new Float32Array(N); for (let i = 0; i < N; i++) { const t2 = pos - N + i; j[i] = tr[Math.floor(t2 / SR / 2) % 4][t2 % (SR * 3)]; } m.processar(espectro(j), BIN, j.subarray(N - 4096), SR); }
+  if (nome(m) !== antes) { f3++; console.log('FALHA trava: mudou de', antes, 'para', nome(m)); }
+  console.log(f3 ? 'FALHA' : 'OK   ', 'afinação de referência (442 Hz) e trava do tom (' + antes + ' continuou travado)');
+}

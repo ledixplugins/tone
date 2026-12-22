@@ -21,6 +21,10 @@ function idYoutube(texto){
   return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
 }
 
+/* Afinação de referência (Lá 4). Padrão 440 Hz: com 440 o resultado é idêntico ao de antes. */
+var REF_A = 440;
+function definirLa(hz){ hz = +hz; REF_A = (hz >= 415 && hz <= 466) ? hz : 440; return REF_A; }
+
 function mod12(n){ return ((n % 12) + 12) % 12; }
 
 /* ---------- Escalas e grafia correta ---------- */
@@ -166,7 +170,7 @@ function analisarQuadro(db, binHz, tempo, sr, gateDb){
     if (tot > 0 && expl / tot > 0.85 && run >= 3) res.mono = true;
   }
   if (res.mono) {
-    var m = 69 + 12 * Math.log2(f0 / 440), n = Math.round(m);
+    var m = 69 + 12 * Math.log2(f0 / REF_A), n = Math.round(m);
     res.nota = mod12(n); res.cents = Math.round((m - n) * 100); res.f0 = f0;
     res.chroma[res.nota] = 1;
     res.graveClasse = res.nota;
@@ -175,7 +179,7 @@ function analisarQuadro(db, binHz, tempo, sr, gateDb){
   var gMin = Infinity, gCls = -1;
   pk.picos.forEach(function(p){
     var a = p.amp / maxAmp;
-    var m = 69 + 12 * Math.log2(p.f / 440), n = Math.round(m), dev = Math.abs(m - n);
+    var m = 69 + 12 * Math.log2(p.f / REF_A), n = Math.round(m), dev = Math.abs(m - n);
     var perto = Math.max(0, 1 - Math.pow(dev / 0.5, 2));
     res.chroma[mod12(n)] += Math.sqrt(a) * perto;
     if (a > 0.4 && p.f < gMin) { gMin = p.f; gCls = mod12(n); }
@@ -346,7 +350,7 @@ function criarMotor(opcoes){
     tempoSinalMs: 0,
     candidato: null, candCont: 0,
     acorde: null,
-    tom: null, cands: null,
+    tom: null, cands: null, travado: false,
     ultimo: null
   };
   var FRAME_MS = opcoes.frameMs || 50;
@@ -397,7 +401,9 @@ function criarMotor(opcoes){
       var cands = calcularTom(M.chromaLongo, M.historico);
       M.cands = cands;
       var topo = cands[0];
-      if (!M.tom) M.tom = { tonica:topo.tonica, modo:topo.modo };
+      /* tom travado pelo músico: continua calculando a confiança, mas não troca o tom */
+      if (M.travado && M.tom) {}
+      else if (!M.tom) M.tom = { tonica:topo.tonica, modo:topo.modo };
       else if (topo.tonica !== M.tom.tonica || topo.modo !== M.tom.modo) {
         var atual = cands.filter(function(c){ return c.tonica === M.tom.tonica && c.modo === M.tom.modo; })[0];
         if (topo.score - atual.score > 0.04) M.tom = { tonica:topo.tonica, modo:topo.modo };
@@ -411,5 +417,5 @@ function criarMotor(opcoes){
 if (typeof module !== 'undefined') {
   module.exports = { criarMotor:criarMotor, calcularTom:calcularTom, campoHarmonico:campoHarmonico, PROGRESSOES:PROGRESSOES,
     grauDe:grauDe, progressaoTocada:progressaoTocada, nomeNoTom:nomeNoTom, nomeTonica:nomeTonica, escala:escala,
-    analisarQuadro:analisarQuadro, idYoutube:idYoutube, melhorAcorde:melhorAcorde, NOMES_SUST:NOMES_SUST, mod12:mod12, TONICAS_MAIOR:TONICAS_MAIOR, TONICAS_MENOR:TONICAS_MENOR };
+    analisarQuadro:analisarQuadro, idYoutube:idYoutube, definirLa:definirLa, melhorAcorde:melhorAcorde, NOMES_SUST:NOMES_SUST, mod12:mod12, TONICAS_MAIOR:TONICAS_MAIOR, TONICAS_MENOR:TONICAS_MENOR };
 }

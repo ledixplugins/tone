@@ -10,6 +10,11 @@
 <meta name="theme-color" content="#0b0a09">
 <title>AURA Tone — descubra o tom da música</title>
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AURA Tone">
 <meta name="description" content="Toque ou deixe a música tocando e veja o tom, o campo harmônico e os acordes. Grátis, direto no navegador.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AURA Tone">
@@ -189,10 +194,50 @@ main{flex:1 1 auto;min-height:0;min-width:0;display:grid;grid-template-columns:m
 .ytres{flex:none;min-height:0;padding:7px 12px}
 .ytres .mini{white-space:normal}
 
+/* botão travar tom */
+.hw.mini{min-height:30px;height:30px;padding:0 11px;font-size:10px;letter-spacing:.12em;gap:6px}
+.hw.mini svg{width:14px;height:14px}
+.hw.mini:disabled{opacity:.4;cursor:default}
+
+/* ajustes no estilo Apple (como no AURA Synth); o painel continua com cara de equipamento */
+.cfg{--ig:#1c1c1e;--ib:rgba(255,255,255,.09);--it:#f5f5f7;--is:#98989f;--ifield:#2c2c2e;
+  width:min(760px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:6px 16px 16px;border-radius:16px;
+  background:#121214;border:1px solid rgba(255,255,255,.08);box-shadow:0 20px 60px rgba(0,0,0,.6);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--it);-webkit-user-select:none;user-select:none}
+.cfg .ios-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 0 2px}
+.cfg .ios-title{margin:0;font-size:28px;font-weight:700;letter-spacing:-.4px}
+.cfg .ios-done{border:0;border-radius:18px;min-height:34px;padding:0 16px;background:var(--ifield);color:var(--amber);font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
+.cfg .ios-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.cfg .ios-s h4{margin:14px 0 6px 14px;font-size:12.5px;font-weight:400;letter-spacing:.2px;text-transform:uppercase;color:var(--is)}
+.cfg .ios-g{background:var(--ig);border-radius:12px;overflow:hidden}
+.cfg .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 14px;font-size:15.5px}
+.cfg .row + .row{box-shadow:inset 0 1px 0 var(--ib)}
+.cfg .row > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cfg select{flex:0 1 60%;min-width:0;max-width:60%;height:32px;border:0;border-radius:8px;padding:0 8px;background:var(--ifield);color:var(--it);font:15px inherit;font-family:inherit;text-overflow:ellipsis}
+.cfg .ios-f{margin:6px 14px 0;font-size:12px;line-height:1.35;color:var(--is)}
+.cfg .iseg{display:inline-flex;flex:none;padding:2px;border-radius:9px;background:var(--ifield);gap:2px}
+.cfg .iseg button{border:0;border-radius:7px;min-height:28px;padding:0 10px;background:transparent;color:var(--it);font:500 13px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.cfg .iseg button.on{background:#636366;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.cfg .step{display:inline-flex;align-items:center;gap:6px;flex:none}
+.cfg .step button{width:34px;height:30px;border:0;border-radius:8px;background:var(--ifield);color:var(--it);font:600 18px/1 inherit;font-family:inherit;cursor:pointer}
+.cfg .step b{min-width:62px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+.cfg .sw{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:51px;height:31px;margin:0;border-radius:16px;background:#39393d;cursor:pointer;transition:background .2s}
+.cfg .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:transform .2s}
+.cfg .sw:checked{background:#30d158}
+.cfg .sw:checked::after{transform:translateX(20px)}
+@media (max-width:640px){ .cfg .ios-cols{grid-template-columns:1fr} }
+
+/* modo leve: menos brilhos e animações (a análise não muda) */
+html.leve .big,html.leve .tomnome,html.leve .oled .txt b,html.leve .oled .txt span,html.leve .chip,html.leve .tile.ativo .a{text-shadow:none!important}
+html.leve .chroma span.b,html.leve .nivel i,html.leve .barra i{transition:none!important;box-shadow:none!important}
+html.leve .led.wait{animation:none}
+html.leve .tile.tocado::after,html.leve .led.on{box-shadow:none}
+
 /* telas curtas (celular deitado) */
 @media (max-height:460px){
   :root{--gap:6px}
   .about{display:none}
+  .cfg{padding:2px 12px 10px}.cfg .ios-title{font-size:20px}.cfg .ios-s h4{margin:8px 0 4px 12px}.cfg .row{min-height:38px;padding:3px 12px;font-size:14px}.cfg .ios-f{display:none}
   .sheet{padding:8px 10px;gap:6px}
   .sheet-body{flex-direction:row;align-items:flex-start}
   .sheet-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px}
@@ -257,6 +302,11 @@ main{flex:1 1 auto;min-height:0;min-width:0;display:grid;grid-template-columns:m
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-unfull" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></symbol>
   <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></symbol>
 </svg>
 <div class="cheek l" aria-hidden="true"></div>
@@ -272,10 +322,12 @@ main{flex:1 1 auto;min-height:0;min-width:0;display:grid;grid-template-columns:m
     <span class="txt"><b id="oledMain">AURA TONE</b><span id="oledSub">Toque em OUVIR e deixe a música tocar</span></span>
   </div>
   <div class="hdr-right">
-    <div class="knob-w" id="kSens"><div class="knob" tabindex="0" role="slider" aria-label="Sensibilidade" aria-valuemin="0" aria-valuemax="100"><i class="cap"><i class="ind"></i></i></div><small>Sensib.</small><b class="kv"></b></div>
-    <button id="btnZerar" class="hw icon" title="Zerar" aria-label="Zerar"><svg><use href="#i-reset"/></svg></button>
-    <button id="btnLink" class="hw opc" title="Analisar link do YouTube"><svg><use href="#i-link"/></svg><span class="lbl opc">Link</span></button>
-    <button id="btnDemo" class="hw opc" title="Testar sem microfone"><svg><use href="#i-play"/></svg><span class="lbl opc">Testar</span></button>
+    <div class="knob-w" id="kSens"><div class="knob" tabindex="0" role="slider" aria-label="Sensibilidade" aria-valuemin="0" aria-valuemax="100"><i class="cap"><i class="ind"></i></i></div><small data-t="Sensib.">Sensib.</small><b class="kv"></b></div>
+    <button id="btnZerar" class="hw icon" data-tt="Zerar" title="Zerar" aria-label="Zerar"><svg><use href="#i-reset"/></svg></button>
+    <button id="btnLink" class="hw opc" data-tt="Analisar link do YouTube" title="Analisar link do YouTube"><svg><use href="#i-link"/></svg><span class="lbl opc">Link</span></button>
+    <button id="btnDemo" class="hw opc" data-tt="Testar sem microfone" title="Testar sem microfone"><svg><use href="#i-play"/></svg><span class="lbl opc">Testar</span></button>
+    <button id="btnTela" class="hw icon" data-tt="Tela cheia" title="Tela cheia" aria-label="Tela cheia" hidden><svg><use href="#i-full"/></svg></button>
+    <button id="btnAjustes" class="hw icon" data-tt="Ajustes" title="Ajustes" aria-label="Ajustes"><svg><use href="#i-gear"/></svg></button>
     <button id="btnOuvir" class="hw amber"><svg><use href="#i-mic"/></svg><span class="lbl">Ouvir</span></button>
   </div>
 </header>
@@ -283,15 +335,15 @@ main{flex:1 1 auto;min-height:0;min-width:0;display:grid;grid-template-columns:m
 <main>
   <div class="col">
     <section class="panel sec">
-      <div class="sec-t">Agora</div>
+      <div class="sec-t" data-t="Agora">Agora</div>
       <div class="vivo">
         <div class="disp">
-          <small>Nota</small>
+          <small data-t="Nota">Nota</small>
           <div class="big off" id="nota">—</div>
           <div><div class="cents"><u></u><i id="centsMarca"></i></div><div class="mini" id="centsTxt" style="margin-top:5px">&nbsp;</div></div>
         </div>
         <div class="disp">
-          <small>Acorde</small>
+          <small data-t="Acorde">Acorde</small>
           <div class="big off" id="acorde">—</div>
           <div class="mini" id="acordeSub">&nbsp;</div>
         </div>
@@ -303,49 +355,72 @@ main{flex:1 1 auto;min-height:0;min-width:0;display:grid;grid-template-columns:m
 
   <div class="col">
     <section class="panel sec">
-      <div class="tabhead"><div class="sec-t">Tom</div><div class="seg" id="segNot"><button class="on" data-v="0">C D E</button><button data-v="1">Dó Ré Mi</button></div></div>
+      <div class="tabhead"><div class="sec-t" data-t="Tom">Tom</div><button id="btnTravar" class="hw mini toggle" disabled data-tt="Travar o tom encontrado" title="Travar o tom encontrado"><svg><use href="#i-unlock"/></svg><span class="lbl" data-t="Travar">Travar</span></button></div>
       <div class="disp tomdisp"><div class="tomnome" id="tomNome">—</div><div class="mini" id="tomConf">&nbsp;</div></div>
       <div class="barra"><i id="tomBarra"></i></div>
-      <div class="alts" id="tomAlts">Ainda sem informação suficiente.</div>
-      <div class="tabhead"><div class="sec-t">Campo<span class="hm">&nbsp;harmônico</span></div><div class="seg" id="segCampo"><button class="on" data-v="0">Tríades</button><button data-v="1">Sétima</button></div></div>
+      <div class="alts" id="tomAlts" data-t="Ainda sem informação suficiente.">Ainda sem informação suficiente.</div>
+      <div class="tabhead"><div class="sec-t" data-th="campo">Campo<span class="hm">&nbsp;harmônico</span></div><div class="seg" id="segCampo"><button class="on" data-v="0" data-t="Tríades">Tríades</button><button data-v="1" data-t="Sétima">Sétima</button></div></div>
       <div class="campo" id="campo"></div>
     </section>
   </div>
 
   <div class="col right">
     <section class="panel sec">
-      <div class="sec-t">Você está tocando</div>
-      <div class="chips fitlist tail" id="tocados"><span class="vazio-txt">Os acordes detectados aparecem aqui, com o grau no tom.</span></div>
+      <div class="sec-t" data-t="Você está tocando">Você está tocando</div>
+      <div class="chips fitlist tail" id="tocados"><span class="vazio-txt" data-t="Os acordes detectados aparecem aqui, com o grau no tom.">Os acordes detectados aparecem aqui, com o grau no tom.</span></div>
     </section>
     <section class="panel sec">
-      <div class="sec-t">Progressões <em>neste tom</em></div>
-      <div class="prog fitlist" id="progs"><span class="vazio-txt">Aparecem quando o tom for identificado.</span></div>
+      <div class="sec-t" data-th="progs">Progressões <em>neste tom</em></div>
+      <div class="prog fitlist" id="progs"><span class="vazio-txt" data-t="Aparecem quando o tom for identificado.">Aparecem quando o tom for identificado.</span></div>
     </section>
   </div>
 </main>
-<small class="about">AURA Tone · criado por Thiago R. Galvão · © 2026 · Todos os direitos reservados</small>
+<small class="about" data-t="about">AURA Tone · criado por Thiago R. Galvão · © 2026 · Todos os direitos reservados</small>
 
 <div class="modal fechado" id="modalYT" role="dialog" aria-label="Analisar link do YouTube">
   <div class="panel sheet">
-    <div class="tabhead"><div class="sec-t">YouTube <em>cole o link da música</em></div><button id="ytFechar" class="hw icon" aria-label="Fechar" style="min-height:32px;height:32px;width:32px;min-width:32px"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="tabhead"><div class="sec-t" data-th="ytt">YouTube <em>cole o link da música</em></div><button id="ytFechar" class="hw icon" aria-label="Fechar" data-tt="Fechar" style="min-height:32px;height:32px;width:32px;min-width:32px"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="sheet-body">
       <div class="sheet-col">
-        <div class="linha-url"><input id="ytUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=..."><button id="ytCarregar" class="hw">Carregar</button></div>
-        <div class="disp ytres"><small>Resultado</small><div class="mini" id="ytMain" style="color:var(--oled);font-size:13px;font-weight:700">AURA TONE</div><div class="mini" id="ytSub">Cole o link e toque em Carregar</div></div>
-        <div class="acoes"><button id="ytAnalisar" class="hw amber">Analisar áudio</button><button id="ytParar" class="hw">Parar</button></div>
-        <div class="ytnota">O Aura Tone não baixa nem grava o vídeo: ele só escuta o áudio que está tocando nesta aba, como faria com o microfone. No Chrome ou Edge, escolha <b>Esta aba</b> e marque <b>Compartilhar áudio da aba</b>. Deixe a música tocar por 30 s ou mais.</div>
+        <div class="linha-url"><input id="ytUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=..."><button id="ytCarregar" class="hw" data-t="Carregar">Carregar</button></div>
+        <div class="disp ytres"><small data-t="Resultado">Resultado</small><div class="mini" id="ytMain" style="color:var(--oled);font-size:13px;font-weight:700">AURA TONE</div><div class="mini" id="ytSub">Cole o link e toque em Carregar</div></div>
+        <div class="acoes"><button id="ytAnalisar" class="hw amber" data-t="Analisar áudio">Analisar áudio</button><button id="ytParar" class="hw" data-t="Parar">Parar</button></div>
+        <div class="ytnota" data-th="ytnota">O Aura Tone não baixa nem grava o vídeo: ele só escuta o áudio que está tocando nesta aba, como faria com o microfone. No Chrome ou Edge, escolha <b>Esta aba</b> e marque <b>Compartilhar áudio da aba</b>. Deixe a música tocar por 30 s ou mais.</div>
       </div>
       <div class="ytframe"><div id="ytPlayer"></div></div>
     </div>
   </div>
 </div>
 
+<div class="modal fechado" id="modalCfg" role="dialog" aria-modal="true" aria-label="Ajustes">
+  <div class="cfg">
+    <div class="ios-bar"><h3 class="ios-title" data-t="Ajustes">Ajustes</h3><button class="ios-done" id="cfgOk">OK</button></div>
+    <div class="ios-cols">
+      <div>
+        <section class="ios-s"><h4 data-t="Entrada de áudio">Entrada de áudio</h4><div class="ios-g">
+          <label class="row"><span data-t="Ouvir de">Ouvir de</span><select id="cfgEntrada"></select></label>
+        </div><p class="ios-f" data-t="cfgEntradaNota">Ligue uma interface de áudio ou a saída da mesa para ouvir a banda sem o barulho da plateia. Os nomes aparecem depois da primeira vez que você permite o microfone.</p></section>
+        <section class="ios-s"><h4 data-t="Afinação">Afinação</h4><div class="ios-g">
+          <div class="row"><span data-t="Referência (Lá)">Referência (Lá)</span><div class="step"><button id="laMenos" aria-label="-1 Hz">−</button><b id="laVal">440 Hz</b><button id="laMais" aria-label="+1 Hz">+</button></div></div>
+        </div><p class="ios-f" data-t="cfgLaNota">Use se a banda afina diferente de 440 Hz. Toque duas vezes no valor para voltar a 440.</p></section>
+      </div>
+      <div>
+        <section class="ios-s"><h4 data-t="Exibição">Exibição</h4><div class="ios-g">
+          <div class="row"><span data-t="Notação">Notação</span><div class="iseg" id="segNot"><button data-v="0">C D E</button><button data-v="1" id="btnSolf">Dó Ré Mi</button></div></div>
+          <div class="row"><span data-t="Idioma">Idioma</span><div class="iseg" id="segLang"><button data-l="pt">Português</button><button data-l="en">English</button></div></div>
+          <label class="row"><span data-t="Modo leve">Modo leve</span><input type="checkbox" class="sw" id="cfgLeve"></label>
+        </div><p class="ios-f" data-t="cfgLeveNota">Modo leve atualiza a tela menos vezes e tira os brilhos, para aparelhos antigos. A análise do som continua exatamente igual.</p></section>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="rotate" aria-live="polite">
   <svg class="rot-ic" viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="44" rx="4"/><path d="M29 44h6"/><path d="M8 40a24 24 0 0 0 20 16" /><path d="M24 52l4 4-5 3"/></svg>
-  <b>Gire o aparelho para a horizontal</b>
-  <span>O Aura Tone foi feito para usar com o celular ou tablet deitado.</span>
-  <button id="rotLock" class="hw amber" hidden>Usar na horizontal</button>
-  <small>No iPhone e no iPad, se a tela não girar, desative o bloqueio de rotação na Central de Controle.</small>
+  <b data-t="Gire o aparelho para a horizontal">Gire o aparelho para a horizontal</b>
+  <span data-t="rotTxt">O Aura Tone foi feito para usar com o celular ou tablet deitado.</span>
+  <button id="rotLock" class="hw amber" hidden data-t="Usar na horizontal">Usar na horizontal</button>
+  <small data-t="rotIos">No iPhone e no iPad, se a tela não girar, desative o bloqueio de rotação na Central de Controle.</small>
 </div>
 
 <script>
@@ -371,6 +446,10 @@ function idYoutube(texto){
   }
   return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
 }
+
+/* Afinação de referência (Lá 4). Padrão 440 Hz: com 440 o resultado é idêntico ao de antes. */
+var REF_A = 440;
+function definirLa(hz){ hz = +hz; REF_A = (hz >= 415 && hz <= 466) ? hz : 440; return REF_A; }
 
 function mod12(n){ return ((n % 12) + 12) % 12; }
 
@@ -517,7 +596,7 @@ function analisarQuadro(db, binHz, tempo, sr, gateDb){
     if (tot > 0 && expl / tot > 0.85 && run >= 3) res.mono = true;
   }
   if (res.mono) {
-    var m = 69 + 12 * Math.log2(f0 / 440), n = Math.round(m);
+    var m = 69 + 12 * Math.log2(f0 / REF_A), n = Math.round(m);
     res.nota = mod12(n); res.cents = Math.round((m - n) * 100); res.f0 = f0;
     res.chroma[res.nota] = 1;
     res.graveClasse = res.nota;
@@ -526,7 +605,7 @@ function analisarQuadro(db, binHz, tempo, sr, gateDb){
   var gMin = Infinity, gCls = -1;
   pk.picos.forEach(function(p){
     var a = p.amp / maxAmp;
-    var m = 69 + 12 * Math.log2(p.f / 440), n = Math.round(m), dev = Math.abs(m - n);
+    var m = 69 + 12 * Math.log2(p.f / REF_A), n = Math.round(m), dev = Math.abs(m - n);
     var perto = Math.max(0, 1 - Math.pow(dev / 0.5, 2));
     res.chroma[mod12(n)] += Math.sqrt(a) * perto;
     if (a > 0.4 && p.f < gMin) { gMin = p.f; gCls = mod12(n); }
@@ -697,7 +776,7 @@ function criarMotor(opcoes){
     tempoSinalMs: 0,
     candidato: null, candCont: 0,
     acorde: null,
-    tom: null, cands: null,
+    tom: null, cands: null, travado: false,
     ultimo: null
   };
   var FRAME_MS = opcoes.frameMs || 50;
@@ -748,7 +827,9 @@ function criarMotor(opcoes){
       var cands = calcularTom(M.chromaLongo, M.historico);
       M.cands = cands;
       var topo = cands[0];
-      if (!M.tom) M.tom = { tonica:topo.tonica, modo:topo.modo };
+      /* tom travado pelo músico: continua calculando a confiança, mas não troca o tom */
+      if (M.travado && M.tom) {}
+      else if (!M.tom) M.tom = { tonica:topo.tonica, modo:topo.modo };
       else if (topo.tonica !== M.tom.tonica || topo.modo !== M.tom.modo) {
         var atual = cands.filter(function(c){ return c.tonica === M.tom.tonica && c.modo === M.tom.modo; })[0];
         if (topo.score - atual.score > 0.04) M.tom = { tonica:topo.tonica, modo:topo.modo };
@@ -775,15 +856,81 @@ function criarMotor(opcoes){
   var demoTimer = null, demoNos = [];
   var tomMostrado = '', nomesCache = '', modoYT = false, ytPlayer = null, ytApi = null, ytId = null;
   var MSG_INICIAL = 'Toque em OUVIR e deixe a música tocar';
+  var lang = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en', entrada = '', refLa = 440, leve = false, ultimaMsg = null, tomCache = '', quadro = 0;
+  var SOLF_EN = { C:'Do', D:'Re', E:'Mi', F:'Fa', G:'Sol', A:'La', B:'Si' };
+  /* ---------- idiomas (português e inglês) ---------- */
+  var EN = {
+    'Sensib.':'Sens.', 'Zerar':'Reset', 'Analisar link do YouTube':'Analyze a YouTube link', 'Testar sem microfone':'Test without a microphone',
+    'Tela cheia':'Full screen', 'Sair da tela cheia':'Exit full screen', 'Ajustes':'Settings', 'Agora':'Now', 'Nota':'Note', 'Acorde':'Chord', 'Tom':'Key',
+    'Travar':'Lock', 'Travado':'Locked', 'Travar o tom encontrado':'Lock the detected key', 'Destravar o tom':'Unlock the key',
+    'Ainda sem informação suficiente.':'Not enough information yet.', 'Tríades':'Triads', 'Sétima':'7ths', 'Você está tocando':'You are playing',
+    'Os acordes detectados aparecem aqui, com o grau no tom.':'Detected chords show up here, with their degree in the key.',
+    'Aparecem quando o tom for identificado.':'Shown once the key is identified.',
+    'about':'AURA Tone · created by Thiago R. Galvão · © 2026 · All rights reserved', 'Fechar':'Close', 'Carregar':'Load', 'Resultado':'Result',
+    'Analisar áudio':'Analyze audio', 'Parar':'Stop', 'Ouvir':'Listen', 'Testar':'Test', 'Parar teste':'Stop test', 'Link':'Link',
+    'Gire o aparelho para a horizontal':'Rotate your device to landscape', 'rotTxt':'AURA Tone is made to be used with the phone or tablet in landscape.',
+    'Usar na horizontal':'Use in landscape', 'rotIos':'On iPhone and iPad, if the screen does not rotate, turn off Rotation Lock in Control Center.',
+    'Entrada de áudio':'Audio input', 'Ouvir de':'Listen from', 'Padrão do aparelho':'Device default', 'Entrada':'Input',
+    'cfgEntradaNota':'Connect an audio interface or the mixer output to hear the band without the crowd noise. Names show up after you allow the microphone for the first time.',
+    'Afinação':'Tuning', 'Referência (Lá)':'Reference (A)', 'cfgLaNota':'Use it if the band tunes away from 440 Hz. Double-tap the value to go back to 440.',
+    'Exibição':'Display', 'Notação':'Notation', 'Idioma':'Language', 'Modo leve':'Light mode',
+    'cfgLeveNota':'Light mode refreshes the screen less often and removes the glows, for older devices. The sound analysis stays exactly the same.',
+    'maior':'major', 'menor':'minor', 'grau':'degree', 'fora do campo':'outside the key', 'fora':'out', 'confiança':'confidence',
+    'alta':'high', 'média':'medium', 'baixa':'low', 'Outras':'Others', 'Relativo':'Relative', '(mesmas notas, outro centro)':'(same notes, different center)',
+    'TOCANDO':'PLAYING', 'TOM':'KEY', 'travado':'locked',
+    'Toque em OUVIR e deixe a música tocar':'Tap LISTEN and let the music play', 'Parado.':'Stopped.',
+    'Abra em https (Chrome ou Safari) para usar o microfone':'Open over https (Chrome or Safari) to use the microphone',
+    'Ouvindo… deixe a música tocar':'Listening… let the music play', 'Microfone bloqueado. Permita o acesso.':'Microphone blocked. Allow access.',
+    'Sem acesso ao microfone neste aparelho':'No microphone access on this device', 'Teste parado.':'Test stopped.',
+    'Teste: tocando uma progressão de exemplo':'Test: playing a sample progression', 'Link do YouTube não reconhecido':'YouTube link not recognized',
+    'Carregando o vídeo…':'Loading the video…', 'Vídeo carregado. Toque em Analisar áudio':'Video loaded. Tap Analyze audio',
+    'Este vídeo não pode ser tocado aqui. Tente outro link.':'This video cannot be played here. Try another link.',
+    'Não consegui carregar o player do YouTube. Confira a internet.':'Could not load the YouTube player. Check the internet.',
+    'Este aparelho não permite capturar o áudio da aba. Toque o vídeo em outro aparelho e use OUVIR.':'This device cannot capture tab audio. Play the video on another device and use LISTEN.',
+    'Sem áudio. Escolha ESTA ABA e marque "Compartilhar áudio da aba".':'No audio. Choose THIS TAB and tick "Share tab audio".',
+    'Aguardando o áudio… aperte play no vídeo':'Waiting for audio… press play on the video',
+    'Captura cancelada. Toque em Analisar áudio e permita.':'Capture cancelled. Tap Analyze audio and allow it.',
+    'Não consegui capturar o áudio desta aba.':'Could not capture the audio of this tab.', 'Captura encerrada.':'Capture ended.',
+    'Ouvindo… chegue mais perto do som':'Listening… move closer to the sound', 'Teste: progressão de exemplo':'Test: sample progression',
+    'Tom identificado':'Key identified', 'Zerado. Ouvindo de novo…':'Reset. Listening again…',
+    'Microfone desconectado. Toque em OUVIR de novo.':'Microphone disconnected. Tap LISTEN again.',
+    'Entrada escolhida não encontrada. Usando a padrão.':'Chosen input not found. Using the default.',
+    'Tom travado':'Key locked', 'Tom destravado':'Key unlocked'
+  };
+  var HTML_I18N = {
+    campo:{ pt:'Campo<span class="hm">&nbsp;harmônico</span>', en:'Chords<span class="hm">&nbsp;in key</span>' },
+    progs:{ pt:'Progressões <em>neste tom</em>', en:'Progressions <em>in this key</em>' },
+    ytt:{ pt:'YouTube <em>cole o link da música</em>', en:'YouTube <em>paste the song link</em>' },
+    ytnota:{ pt:'O Aura Tone não baixa nem grava o vídeo: ele só escuta o áudio que está tocando nesta aba, como faria com o microfone. No Chrome ou Edge, escolha <b>Esta aba</b> e marque <b>Compartilhar áudio da aba</b>. Deixe a música tocar por 30 s ou mais.',
+             en:'AURA Tone does not download or record the video: it only listens to the audio playing in this tab, as it would with the microphone. In Chrome or Edge, choose <b>This tab</b> and tick <b>Share tab audio</b>. Let the music play for 30 s or more.' }
+  };
+  var PT_TXT = {};
+  function L(k){ return (lang === 'en' && EN[k]) ? EN[k] : (PT_TXT[k] || k); }
+  function aplicarIdioma(){
+    document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function(el){
+      var k = el.getAttribute('data-t'); if (!(k in PT_TXT)) PT_TXT[k] = el.textContent; el.textContent = L(k);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-th]'), function(el){ var h = HTML_I18N[el.getAttribute('data-th')]; if (h) el.innerHTML = h[lang] || h.pt; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tt]'), function(el){ var v = L(el.getAttribute('data-tt')); el.title = v; el.setAttribute('aria-label', v); });
+    $('btnSolf').textContent = lang === 'en' ? 'Do Re Mi' : 'Dó Ré Mi';
+    Array.prototype.forEach.call($('segLang').children, function(b){ b.classList.toggle('on', b.getAttribute('data-l') === lang); });
+    rotulosChroma(); tomCache = ''; tomMostrado = ''; nomesCache = ''; construirCampo(); construirProgs();
+    if (motor.historico.length) desenharTocados(); else $('tocados').innerHTML = '<span class="vazio-txt">' + L('Os acordes detectados aparecem aqui, com o grau no tom.') + '</span>';
+    if (motor.tom) desenharTom(); else $('tomAlts').textContent = L('Ainda sem informação suficiente.');
+    botoes(); botaoTravar(); botaoTela(); listarEntradas();
+    if (ultimaMsg) msg(ultimaMsg[0], ultimaMsg[1]);
+  }
+
 
   /* ---------- ajustes salvos (só preferências) ---------- */
-  function carregar(){ try { var o = JSON.parse(localStorage.getItem('auratone.v1') || '{}'); if (typeof o.sens === 'number') sens = o.sens; solfejo = !!o.solfejo; sete = !!o.sete; } catch(e){} }
-  function salvar(){ try { localStorage.setItem('auratone.v1', JSON.stringify({ sens:sens, solfejo:solfejo, sete:sete })); } catch(e){} }
+  function carregar(){ try { var o = JSON.parse(localStorage.getItem('auratone.v1') || '{}'); if (typeof o.sens === 'number') sens = o.sens; solfejo = !!o.solfejo; sete = !!o.sete; if (o.lang === 'pt' || o.lang === 'en') lang = o.lang; if (typeof o.entrada === 'string') entrada = o.entrada; if (typeof o.refLa === 'number') refLa = definirLa(o.refLa); leve = !!o.leve; } catch(e){} }
+  function salvar(){ try { localStorage.setItem('auratone.v1', JSON.stringify({ sens:sens, solfejo:solfejo, sete:sete, lang:lang, entrada:entrada, refLa:refLa, leve:leve })); } catch(e){} }
   function gateDeSens(s){ return -55 - s * 0.35; }
 
   /* ---------- notação ---------- */
-  function fmt(s){ return (!solfejo || !s) ? s : SOLFEJO[s[0]] + s.slice(1); }
-  function nomeTom(t){ return fmt(nomeTonica(t.tonica, t.modo)) + ' ' + t.modo; }
+  function fmt(s){ return (!solfejo || !s) ? s : (lang === 'en' ? SOLF_EN : SOLFEJO)[s[0]] + s.slice(1); }
+  function nomeTom(t){ return fmt(nomeTonica(t.tonica, t.modo)) + ' ' + L(t.modo); }
 
   /* ---------- knob ---------- */
   function criarKnob(box, o){
@@ -812,15 +959,22 @@ function criarMotor(opcoes){
   function rotulosChroma(){ for (var i = 0; i < 12; i++) rotulos[i].textContent = fmt(NOMES_SUST[i]); }
 
   /* ---------- visor do cabeçalho ---------- */
-  function msg(t, erro){ var s = $('oledSub'); if (s.textContent !== t) { s.textContent = t; s.title = t; } s.className = erro ? 'err' : ''; var y = $('ytSub'); y.textContent = t; y.style.color = erro ? '#ff8a70' : ''; }
+  function trMsg(t){
+    if (lang !== 'en') return t;
+    if (EN[t]) return EN[t];
+    var m = t.match(/^Ouvindo… (\d+) s de áudio$/); if (m) return 'Listening… ' + m[1] + ' s of audio';
+    m = t.match(/^YouTube: (\d+) s analisados$/); if (m) return 'YouTube: ' + m[1] + ' s analyzed';
+    return t;
+  }
+  function msg(t, erro){ ultimaMsg = [t, erro]; t = trMsg(t); var s = $('oledSub'); if (s.textContent !== t) { s.textContent = t; s.title = t; } s.className = erro ? 'err' : ''; var y = $('ytSub'); y.textContent = t; y.style.color = erro ? '#ff8a70' : ''; }
   function oledPrincipal(t){ var b = $('oledMain'); if (b.textContent !== t) { b.textContent = t; $('ytMain').textContent = t; } }
   function botoes(){
     var on = rodando;
-    var o = $('btnOuvir'); o.classList.toggle('on', on); o.querySelector('.lbl').textContent = on ? 'Parar' : 'Ouvir';
+    var o = $('btnOuvir'); o.classList.toggle('on', on); o.querySelector('.lbl').textContent = L(on ? 'Parar' : 'Ouvir');
     o.querySelector('use').setAttribute('href', on ? '#i-stop' : '#i-mic');
     var dm = $('btnDemo'); dm.classList.toggle('toggle', true); dm.classList.toggle('on', on && modoDemo);
-    dm.querySelector('.lbl').textContent = (on && modoDemo) ? 'Parar teste' : 'Testar';
-    var lk = $('btnLink'); lk.classList.toggle('toggle', true); lk.classList.toggle('on', on && modoYT);
+    dm.querySelector('.lbl').textContent = L((on && modoDemo) ? 'Parar teste' : 'Testar');
+    var lk = $('btnLink'); lk.classList.toggle('toggle', true); lk.classList.toggle('on', on && modoYT); lk.querySelector('.lbl').textContent = L('Link');
   }
 
   /* ---------- áudio ---------- */
@@ -867,13 +1021,24 @@ function criarMotor(opcoes){
       msg('Abra em https (Chrome ou Safari) para usar o microfone', true); return;
     }
     criarCtx();
-    navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1 } })
+    var opcoes = { echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1 };
+    var avisoEntrada = false;
+    function pedir(usarEntrada){
+      var a = {}; for (var k in opcoes) a[k] = opcoes[k];
+      if (usarEntrada && entrada) a.deviceId = { exact:entrada };
+      return navigator.mediaDevices.getUserMedia({ audio:a }).catch(function(e){
+        if (usarEntrada && entrada && e && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError' || e.name === 'NotReadableError')) { avisoEntrada = true; return pedir(false); }
+        throw e;
+      });
+    }
+    pedir(true)
       .then(function(s){
         stream = s; fonte = ctx.createMediaStreamSource(s); fonte.connect(analyser);
         manterTela(); vigiarAudio();
         s.getAudioTracks().forEach(function(tr){ tr.addEventListener('ended', function(){ if (rodando && !modoYT && !modoDemo) { pararFonte(); msg('Microfone desconectado. Toque em OUVIR de novo.', true); } }); });
         rodando = true; modoDemo = false; modoYT = false; motor.zerar(); tomMostrado = ''; botoes();
-        msg('Ouvindo… deixe a música tocar');
+        msg(avisoEntrada ? 'Entrada escolhida não encontrada. Usando a padrão.' : 'Ouvindo… deixe a música tocar', avisoEntrada);
+        listarEntradas();
         requestAnimationFrame(laco);
       })
       .catch(function(e){
@@ -982,7 +1147,8 @@ function criarMotor(opcoes){
       analyser.getFloatFrequencyData(dbBuf);
       analyser.getFloatTimeDomainData(tBuf);
       var r = motor.processar(dbBuf, ctx.sampleRate / FFT, tBuf.subarray(FFT - 4096), ctx.sampleRate);
-      desenhar(r);
+      quadro++;
+      if (!leve || quadro % 3 === 0) desenhar(r);
     }
     lacoId = requestAnimationFrame(laco);
   }
@@ -1009,12 +1175,12 @@ function criarMotor(opcoes){
     if (motor.acorde) {
       a.textContent = nomeAcordeTom(motor.acorde.raiz, motor.acorde.q); a.classList.remove('off');
       var g = motor.tom ? grauDe(motor.acorde.raiz, motor.acorde.q, motor.tom) : -1;
-      as.textContent = motor.tom ? (g >= 0 ? 'grau ' + CAMPO[motor.tom.modo].romano[g] : 'fora do campo') : ' ';
+      as.textContent = motor.tom ? (g >= 0 ? L('grau') + ' ' + CAMPO[motor.tom.modo].romano[g] : L('fora do campo')) : ' ';
     } else {
       a.textContent = '—'; a.classList.add('off'); as.innerHTML = '&nbsp;';
     }
     desenharTom(); desenharCampo(); desenharTocados();
-    oledPrincipal(motor.tom ? 'TOM ' + nomeTom(motor.tom).toUpperCase() + (motor.acorde ? ' · ' + nomeAcordeTom(motor.acorde.raiz, motor.acorde.q) : '') : 'AURA TONE');
+    oledPrincipal(motor.tom ? L('TOM') + ' ' + nomeTom(motor.tom).toUpperCase() + (motor.travado ? ' 🔒' : '') + (motor.acorde ? ' · ' + nomeAcordeTom(motor.acorde.raiz, motor.acorde.q) : '') : 'AURA TONE');
     if (!r.sinal && motor.tempoSinalMs === 0 && modoYT) msg('Aguardando o áudio… aperte play no vídeo');
     else if (!r.sinal && motor.tempoSinalMs === 0 && !modoDemo) msg('Ouvindo… chegue mais perto do som');
     else if (!motor.tom && motor.tempoSinalMs > 0) msg('Ouvindo… ' + Math.floor(motor.tempoSinalMs / 1000) + ' s de áudio');
@@ -1026,22 +1192,23 @@ function criarMotor(opcoes){
     var el = $('tomNome');
     if (!motor.tom || !motor.cands) { if (tomCache !== '-') { tomCache = '-'; el.textContent = '—'; $('tomConf').innerHTML = '&nbsp;'; $('tomBarra').style.width = '0'; } return; }
     /* desempenho: só redesenha quando o resultado muda (antes era 20x por segundo) */
-    var ck = motor.cands; if (ck === desenharTom._c && tomCache === nomeTom(motor.tom) + solfejo) return;
-    desenharTom._c = ck; tomCache = nomeTom(motor.tom) + solfejo;
+    var ck = motor.cands, tc = nomeTom(motor.tom) + solfejo + motor.travado; if (ck === desenharTom._c && tomCache === tc) return;
+    desenharTom._c = ck; tomCache = tc;
     var atual = motor.cands.filter(function(c){ return c.tonica === motor.tom.tonica && c.modo === motor.tom.modo; })[0];
     var p = atual ? atual.prob : 0;
-    var nivel = p >= 0.6 ? 'alta' : (p >= 0.3 ? 'média' : 'baixa');
+    var nivel = L(p >= 0.6 ? 'alta' : (p >= 0.3 ? 'média' : 'baixa'));
     var chave = nomeTom(motor.tom) + '|' + solfejo;
+    botaoTravar();
     el.innerHTML = '';
     var s = document.createElement('span'); s.textContent = fmt(nomeTonica(motor.tom.tonica, motor.tom.modo));
-    var sm = document.createElement('small'); sm.textContent = motor.tom.modo;
+    var sm = document.createElement('small'); sm.textContent = L(motor.tom.modo);
     el.appendChild(s); el.appendChild(sm);
-    $('tomConf').textContent = 'confiança ' + nivel + ' · ' + Math.round(p * 100) + '%';
+    $('tomConf').textContent = L('confiança') + ' ' + nivel + ' · ' + Math.round(p * 100) + '%' + (motor.travado ? ' · ' + L('travado') : '');
     $('tomBarra').style.width = Math.round(p * 100) + '%';
     var alts = motor.cands.filter(function(c){ return !(c.tonica === motor.tom.tonica && c.modo === motor.tom.modo); }).slice(0, 3);
     var rel = motor.tom.modo === 'maior' ? { tonica:mod12(motor.tom.tonica + 9), modo:'menor' } : { tonica:mod12(motor.tom.tonica + 3), modo:'maior' };
-    $('tomAlts').innerHTML = 'Outras: ' + alts.map(function(c){ return '<b>' + fmt(nomeTonica(c.tonica, c.modo)) + (c.modo === 'menor' ? 'm' : '') + '</b> ' + Math.round(c.prob * 100) + '%'; }).join(' · ') +
-      '<br>Relativo: <b>' + fmt(nomeTonica(rel.tonica, rel.modo)) + (rel.modo === 'menor' ? 'm' : '') + '</b> (mesmas notas, outro centro)';
+    $('tomAlts').innerHTML = L('Outras') + ': ' + alts.map(function(c){ return '<b>' + fmt(nomeTonica(c.tonica, c.modo)) + (c.modo === 'menor' ? 'm' : '') + '</b> ' + Math.round(c.prob * 100) + '%'; }).join(' · ') +
+      '<br>' + L('Relativo') + ': <b>' + fmt(nomeTonica(rel.tonica, rel.modo)) + (rel.modo === 'menor' ? 'm' : '') + '</b> ' + L('(mesmas notas, outro centro)');
     if (chave !== tomMostrado) { tomMostrado = chave; construirCampo(); construirProgs(); }
   }
 
@@ -1070,7 +1237,7 @@ function criarMotor(opcoes){
   }
   function construirProgs(){
     var el = $('progs'); el.innerHTML = '';
-    if (!motor.tom) { el.innerHTML = '<span class="vazio-txt">Aparecem quando o tom for identificado.</span>'; return; }
+    if (!motor.tom) { el.innerHTML = '<span class="vazio-txt">' + L('Aparecem quando o tom for identificado.') + '</span>'; return; }
     var campo = campoHarmonico(motor.tom.tonica, motor.tom.modo);
     PROGRESSOES[motor.tom.modo].forEach(function(p, idx){
       var l = document.createElement('div'); l.className = 'linha'; l._p = p; l._i = idx;
@@ -1090,7 +1257,7 @@ function criarMotor(opcoes){
       var tag = l.querySelector('.tag');
       if (achou !== l.classList.contains('achou')) mudou = true;
       l.classList.toggle('achou', achou);
-      if (achou && !tag) { var t = document.createElement('span'); t.className = 'tag'; t.innerHTML = '<i class="led on"></i>TOCANDO'; l.appendChild(t); }
+      if (achou && !tag) { var t = document.createElement('span'); t.className = 'tag'; t.innerHTML = '<i class="led on"></i>' + L('TOCANDO'); l.appendChild(t); }
       if (!achou && tag) tag.remove();
     });
     if (mudou) {
@@ -1111,7 +1278,7 @@ function criarMotor(opcoes){
       var g = motor.tom ? grauDe(h.raiz, h.q, motor.tom) : -1;
       var c = document.createElement('div'); c.className = 'chip' + (motor.tom && g < 0 ? ' fora' : '');
       var nm = document.createElement('span'); nm.textContent = fmt(nomeNoTom(h.raiz, h.q, motor.tom));
-      var sm = document.createElement('small'); sm.textContent = motor.tom ? (g >= 0 ? CAMPO[motor.tom.modo].romano[g] : 'fora') : '·';
+      var sm = document.createElement('small'); sm.textContent = motor.tom ? (g >= 0 ? CAMPO[motor.tom.modo].romano[g] : L('fora')) : '·';
       c.appendChild(nm); c.appendChild(sm); el.appendChild(c);
     });
     ajustar(el); atualizarProgs();
@@ -1141,8 +1308,8 @@ function criarMotor(opcoes){
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') fecharLink(); });
   $('btnZerar').onclick = function(){
     motor.zerar(); tomMostrado = ''; nomesCache = ''; tomCache = ''; construirCampo(); construirProgs();
-    $('tocados').innerHTML = '<span class="vazio-txt">Os acordes detectados aparecem aqui, com o grau no tom.</span>';
-    $('tomNome').textContent = '—'; $('tomConf').innerHTML = '&nbsp;'; $('tomBarra').style.width = '0'; $('tomAlts').textContent = 'Ainda sem informação suficiente.';
+    $('tocados').innerHTML = '<span class="vazio-txt">' + L('Os acordes detectados aparecem aqui, com o grau no tom.') + '</span>';
+    $('tomNome').textContent = '—'; $('tomConf').innerHTML = '&nbsp;'; $('tomBarra').style.width = '0'; $('tomAlts').textContent = L('Ainda sem informação suficiente.'); motor.travado = false; botaoTravar();
     oledPrincipal('AURA TONE'); msg(rodando ? 'Zerado. Ouvindo de novo…' : MSG_INICIAL);
   };
   function seg(id, valor, cb){
@@ -1159,6 +1326,81 @@ function criarMotor(opcoes){
   motor.gateDb = gateDeSens(sens);
   criarKnob($('kSens'), { min:0, max:100, val:sens, fmt:function(v){ return Math.round(v) + '%'; }, change:function(v){ sens = v; motor.gateDb = gateDeSens(v); salvar(); } });
 
+
+  /* ---------- travar o tom ---------- */
+  function botaoTravar(){
+    var b = $('btnTravar'); if (!b) return;
+    b.disabled = !motor.tom; b.classList.toggle('on', !!motor.travado);
+    b.querySelector('use').setAttribute('href', motor.travado ? '#i-lock' : '#i-unlock');
+    b.querySelector('.lbl').textContent = L(motor.travado ? 'Travado' : 'Travar');
+    var v = L(motor.travado ? 'Destravar o tom' : 'Travar o tom encontrado'); b.title = v; b.setAttribute('aria-label', v);
+  }
+  $('btnTravar').onclick = function(){
+    if (!motor.tom) return;
+    motor.travado = !motor.travado; tomCache = ''; botaoTravar(); desenharTom();
+    oledPrincipal(L('TOM') + ' ' + nomeTom(motor.tom).toUpperCase() + (motor.travado ? ' 🔒' : ''));
+    msg(motor.travado ? 'Tom travado' : 'Tom destravado');
+  };
+
+  /* ---------- tela cheia ---------- */
+  var fsEl = document.documentElement;
+  var podeTela = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+  function emTela(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function botaoTela(){
+    var b = $('btnTela'); b.hidden = !podeTela;
+    var on = emTela(); b.classList.toggle('on', on); b.classList.toggle('toggle', true);
+    b.querySelector('use').setAttribute('href', on ? '#i-unfull' : '#i-full');
+    var v = L(on ? 'Sair da tela cheia' : 'Tela cheia'); b.title = v; b.setAttribute('aria-label', v);
+  }
+  $('btnTela').onclick = function(){
+    try {
+      if (emTela()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+      else { var p = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); if (p && p.catch) p.catch(function(){}); }
+    } catch(e){}
+  };
+  document.addEventListener('fullscreenchange', botaoTela); document.addEventListener('webkitfullscreenchange', botaoTela);
+
+  /* ---------- ajustes ---------- */
+  function abrirCfg(){ listarEntradas(); $('modalCfg').classList.remove('fechado'); }
+  function fecharCfg(){ $('modalCfg').classList.add('fechado'); }
+  $('btnAjustes').onclick = abrirCfg; $('cfgOk').onclick = fecharCfg;
+  $('modalCfg').addEventListener('pointerdown', function(e){ if (e.target === $('modalCfg')) fecharCfg(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') fecharCfg(); });
+
+  function listarEntradas(){
+    var sel = $('cfgEntrada');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { sel.innerHTML = '<option value="">' + L('Padrão do aparelho') + '</option>'; return; }
+    navigator.mediaDevices.enumerateDevices().then(function(ds){
+      var ins = ds.filter(function(d){ return d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications'; });
+      sel.innerHTML = '';
+      var o0 = document.createElement('option'); o0.value = ''; o0.textContent = L('Padrão do aparelho'); sel.appendChild(o0);
+      ins.forEach(function(d, i){ var o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || (L('Entrada') + ' ' + (i + 1)); sel.appendChild(o); });
+      var achou = ins.some(function(d){ return d.deviceId === entrada; });
+      if (entrada && !achou) { var ox = document.createElement('option'); ox.value = entrada; ox.textContent = L('Entrada') + ' (?)'; sel.appendChild(ox); }
+      sel.value = entrada;
+    }).catch(function(){});
+  }
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', listarEntradas);
+  $('cfgEntrada').onchange = function(){
+    entrada = this.value; salvar();
+    if (rodando && !modoDemo && !modoYT) { pararFonte(); ouvir(); }
+  };
+
+  function mostrarLa(){ $('laVal').textContent = refLa + ' Hz'; }
+  function mudarLa(v){ refLa = definirLa(v); mostrarLa(); salvar(); }
+  $('laMenos').onclick = function(){ mudarLa(Math.max(415, refLa - 1)); };
+  $('laMais').onclick = function(){ mudarLa(Math.min(466, refLa + 1)); };
+  $('laVal').ondblclick = function(){ mudarLa(440); };
+
+  Array.prototype.forEach.call($('segLang').children, function(b){
+    b.onclick = function(){ lang = b.getAttribute('data-l'); salvar(); aplicarIdioma(); };
+  });
+  function aplicarLeve(){ document.documentElement.classList.toggle('leve', leve); $('cfgLeve').checked = leve; }
+  $('cfgLeve').onchange = function(){ leve = this.checked; salvar(); aplicarLeve(); };
+
+  /* ---------- abrir sem internet (guarda o app no aparelho) ---------- */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+
   /* girar o aparelho (Android pode travar na horizontal em tela cheia) */
   var rl = $('rotLock');
   if (/Android/i.test(navigator.userAgent) && screen.orientation && screen.orientation.lock) {
@@ -1169,7 +1411,7 @@ function criarMotor(opcoes){
     };
   }
 
-  rotulosChroma(); construirCampo(); botoes(); msg(MSG_INICIAL);
+  mostrarLa(); aplicarLeve(); aplicarIdioma(); msg(MSG_INICIAL);
 })();
 </script>
 </body>
