@@ -38,7 +38,7 @@ if len(sys.argv) > 1:
         ('https://tone.ledixplugins.com.br/icon-512.png', 'https://ledixplugins.com.br/assets/auratone-icon-512.png'),
         ('href="icon-180.png"', 'href="/assets/auratone-apple-touch.png"'),
         ('href="icon.svg"', 'href="/assets/auratone-icon.svg"'),
-        ('<div class="brand" aria-label="Aura Tone">', '<a class="brand" href="https://ledixplugins.com.br/auratone/" aria-label="AURA Tone, página de apresentação" style="color:inherit;text-decoration:none">'),
+        ('<div class="brand" aria-label="Aura Tone">', '<a class="brand" href="https://ledixplugins.com.br/" aria-label="Site da Ledix Plugins" style="color:inherit;text-decoration:none">'),
         ('<span class="sub">TONE</span>\n  </div>', '<span class="sub">TONE</span>\n  </a>'),
     ])
     manifesto, sw = troca(manifesto, icones), troca(sw, icones)
