@@ -71,7 +71,6 @@ QUALIDADES.forEach(function(c){
   var n = Math.sqrt(c.tpl.reduce(function(a, b){ return a + b * b; }, 0));
   c.tpl = c.tpl.map(function(v){ return v / n; });
 });
-function qDe(q){ for (var i = 0; i < QUALIDADES.length; i++) if (QUALIDADES[i].q === q) return QUALIDADES[i]; return null; }
 
 function melhorAcorde(chroma, graveClasse){
   var max = Math.max.apply(null, chroma);
@@ -90,7 +89,7 @@ function melhorAcorde(chroma, graveClasse){
     }
   }
   lista.sort(function(a, b){ return b.score - a.score; });
-  return { raiz:lista[0].raiz, q:lista[0].q, score:lista[0].score, margem:lista[0].score - lista[1].score };
+  return { raiz:lista[0].raiz, q:lista[0].q, score:lista[0].score };
 }
 
 /* ---------- Picos do espectro (dB) ---------- */
@@ -255,7 +254,7 @@ function calcularTom(chromaLongo, historico){
       });
       fit = den > 0 ? fit / den : 0;
       var partTonica = durTotal > 0 ? tonDur / durTotal : 0;
-      cands.push({ tonica:t, modo:modo, corr:corr, fit:fit,
+      cands.push({ tonica:t, modo:modo,
         score:corr * (1 - wAcorde) + fit * wAcorde + 0.25 * wAcorde * partTonica });
     });
   }
@@ -284,7 +283,7 @@ function nomeNoTom(raiz, q, tom){
 function campoHarmonico(tonica, modo){
   var esc = escala(nomeTonica(tonica, modo), modo), c = CAMPO[modo];
   return esc.map(function(n, i){
-    return { grau:i, romano:c.romano[i], raiz:pcDeNome(n), nota:n, q:c.tri[i], acorde:n + c.tri[i], q7:c.sete[i], acorde7:n + c.sete[i] };
+    return { romano:c.romano[i], raiz:pcDeNome(n), q:c.tri[i], acorde:n + c.tri[i], acorde7:n + c.sete[i] };
   });
 }
 
@@ -350,25 +349,23 @@ function criarMotor(opcoes){
     tempoSinalMs: 0,
     candidato: null, candCont: 0,
     acorde: null,
-    tom: null, cands: null, travado: false,
-    ultimo: null
+    tom: null, cands: null, travado: false
   };
   var FRAME_MS = opcoes.frameMs || 50;
   var DECAI = Math.pow(0.5, FRAME_MS / 30000);
 
   M.zerar = function(){
     M.chromaSuave.fill(0); M.chromaLongo.fill(0); M.historico = [];
-    M.tempoSinalMs = 0; M.candidato = null; M.candCont = 0; M.acorde = null; M.tom = null; M.cands = null;
+    M.tempoSinalMs = 0; M.candidato = null; M.candCont = 0; M.acorde = null; M.tom = null; M.cands = null; M.travado = false;
   };
 
   M.processar = function(db, binHz, tempo, sr){
     var r = analisarQuadro(db, binHz, tempo, sr, M.gateDb);
-    M.ultimo = r;
     var i;
     if (!r.sinal) {
       for (i = 0; i < 12; i++) M.chromaSuave[i] *= 0.8;
       M.candidato = null; M.candCont = 0;
-      if (M.acorde) { M.acorde = null; }
+      M.acorde = null;
       return r;
     }
     M.tempoSinalMs += FRAME_MS;
@@ -388,7 +385,7 @@ function criarMotor(opcoes){
     if (chave && chave === M.candidato) M.candCont++; else { M.candidato = chave; M.candCont = 1; }
     if (ac && M.candCont >= 4) {
       if (!M.acorde || M.acorde.raiz !== ac.raiz || M.acorde.q !== ac.q) {
-        M.acorde = { raiz:ac.raiz, q:ac.q, score:ac.score };
+        M.acorde = { raiz:ac.raiz, q:ac.q };
         M.historico.push({ raiz:ac.raiz, q:ac.q, dur:0 });
         if (M.historico.length > 80) M.historico.shift();
       }
@@ -402,9 +399,8 @@ function criarMotor(opcoes){
       M.cands = cands;
       var topo = cands[0];
       /* tom travado pelo músico: continua calculando a confiança, mas não troca o tom */
-      if (M.travado && M.tom) {}
-      else if (!M.tom) M.tom = { tonica:topo.tonica, modo:topo.modo };
-      else if (topo.tonica !== M.tom.tonica || topo.modo !== M.tom.modo) {
+      if (!M.tom) M.tom = { tonica:topo.tonica, modo:topo.modo };
+      else if (!M.travado && (topo.tonica !== M.tom.tonica || topo.modo !== M.tom.modo)) {
         var atual = cands.filter(function(c){ return c.tonica === M.tom.tonica && c.modo === M.tom.modo; })[0];
         if (topo.score - atual.score > 0.04) M.tom = { tonica:topo.tonica, modo:topo.modo };
       }
@@ -415,7 +411,7 @@ function criarMotor(opcoes){
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { criarMotor:criarMotor, calcularTom:calcularTom, campoHarmonico:campoHarmonico, PROGRESSOES:PROGRESSOES,
-    grauDe:grauDe, progressaoTocada:progressaoTocada, nomeNoTom:nomeNoTom, nomeTonica:nomeTonica, escala:escala,
-    analisarQuadro:analisarQuadro, idYoutube:idYoutube, definirLa:definirLa, melhorAcorde:melhorAcorde, NOMES_SUST:NOMES_SUST, mod12:mod12, TONICAS_MAIOR:TONICAS_MAIOR, TONICAS_MENOR:TONICAS_MENOR };
+  module.exports = { criarMotor:criarMotor, analisarQuadro:analisarQuadro, campoHarmonico:campoHarmonico, PROGRESSOES:PROGRESSOES,
+    grauDe:grauDe, progressaoTocada:progressaoTocada, nomeNoTom:nomeNoTom, nomeTonica:nomeTonica, idYoutube:idYoutube,
+    definirLa:definirLa, mod12:mod12, NOMES_SUST:NOMES_SUST };
 }
