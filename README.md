@@ -13,8 +13,9 @@ Arquivos:
 - `src/template.html`: interface. O trecho entre `LEDIX:INICIO` e `LEDIX:FIM` é a camada visual da família, só com o que o Tone usa.
 - `src/sw.js`: abre o app sem internet.
 - `build.py`: gera `index.html` e `sw.js` (não edite esses dois à mão).
+  **O link público, tone.ledixplugins.com.br, vem do repositório do site**: depois de cada mudança, rode `python3 build.py PASTA_DO_SITE` e envie a pasta `auratone/app` de lá.
 - `manifest.json`, `icon.svg`, `icon-180.png`, `icon-512.png`: instalação na tela inicial e ícones.
 - `tests/motor.js`: testes com sinais sintéticos (`node tests/motor.js`; termina com erro se algo falhar).
 - `.nojekyll`: o GitHub Pages publica a branch `main` como está, a cada envio.
 
-AURA Tone © 2026 Thiago R. Galvão (Ledix Plugins). Todos os direitos reservados. ID da obra: AURA-TN-TRG-2026. Veja LICENSE.
+AURA Tone © 2026 Thiago Rodrigo Galvão, em nome da Ledix Plugins. Todos os direitos reservados. ID da obra: AURA-TN-TRG-2026. Veja LICENSE.

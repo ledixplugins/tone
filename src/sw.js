@@ -1,4 +1,4 @@
-// AURA Tone — © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-TN-TRG-2026
+// AURA Tone — © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-TN-TRG-2026
 // Guarda o app no aparelho para abrir sem internet.
 // Com internet, busca a versão nova; se a rede não responder em 2,5 s (Wi-Fi sem sinal), abre a cópia guardada.
 const CACHE='tone-__VERSAO__', FILES=['./','index.html','manifest.json','icon.svg','icon-180.png','icon-512.png'];

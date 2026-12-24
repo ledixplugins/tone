@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<!-- AURA Tone — © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-TN-TRG-2026 -->
+<!-- AURA Tone — © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-TN-TRG-2026 -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="author" content="Thiago R. Galvão">
-<meta name="copyright" content="© 2026 Thiago R. Galvão. Todos os direitos reservados.">
+<meta name="author" content="Thiago Rodrigo Galvão, Ledix Plugins">
+<meta name="version" content="1.0.0">
+<meta name="copyright" content="© 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados.">
 <meta name="generator" content="AURA-TN-TRG-2026">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a09">
@@ -26,7 +27,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-/* © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-TN-TRG-2026
+/* © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-TN-TRG-2026
    AURA Tone — identidade da família AURA (mesma do Aura Pad):
    painel grafite, laterais de madeira, visor OLED ciano, âmbar para o que está ligado, knobs prateados.
    Regra de ouro: tudo cabe na tela, nada rola. Sem backdrop-filter e sem sombras animadas (desempenho). */
@@ -156,6 +157,7 @@ main{flex:1 1 auto;min-height:0;min-width:0;display:grid;grid-template-columns:m
 .chip.fora{color:#8f7a76}
 .vazio-txt{font-size:12px;color:var(--faint);line-height:1.4}
 .about{flex:none;text-align:center;font-size:9.5px;letter-spacing:.08em;color:var(--faint);line-height:1}
+.autoria{display:block;text-align:center;font-size:10px;line-height:1.3;color:var(--muted);margin-top:8px}
 
 /* janela do YouTube */
 .modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 10px) 10px calc(var(--sb) + 10px);background:rgba(5,5,6,.82)}
@@ -408,7 +410,7 @@ body{background:#191b1e;font-stretch:92%;font-variant-numeric:tabular-nums;word-
     </section>
   </div>
 </main>
-<small class="about" data-t="about">AURA Tone · Ledix Plugins · © 2026 · Todos os direitos reservados</small>
+<small class="about" data-t="about">AURA Tone 1.0.0 · © 2026 Thiago Rodrigo Galvão · Ledix Plugins · Todos os direitos reservados</small>
 
 <div class="modal fechado" id="modalYT" role="dialog" aria-label="Analisar link do YouTube">
   <div class="panel sheet">
@@ -445,6 +447,7 @@ body{background:#191b1e;font-stretch:92%;font-variant-numeric:tabular-nums;word-
         </div><p class="ios-f" data-t="cfgLeveNota">Modo leve atualiza a tela menos vezes e tira os brilhos, para aparelhos antigos. A análise do som continua exatamente igual.</p></section>
       </div>
     </div>
+    <small class="autoria" data-t="about">AURA Tone 1.0.0 · © 2026 Thiago Rodrigo Galvão · Ledix Plugins · Todos os direitos reservados</small>
   </div>
 </div>
 
@@ -458,7 +461,7 @@ body{background:#191b1e;font-stretch:92%;font-variant-numeric:tabular-nums;word-
 
 <script>
 /* AURA Tone — motor de análise (sem dependências). Funciona no navegador e no Node.
-   © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-TN-TRG-2026 */
+   © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-TN-TRG-2026 */
 var NOMES_SUST = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 var NOMES_BEM = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 var LETRAS = ['C','D','E','F','G','A','B'];
@@ -874,9 +877,9 @@ function criarMotor(opcoes){
 <script>
 (function(){
   'use strict';
-  /* © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-TN-TRG-2026 */
-  var AURA_AUTOR = 'Thiago R. Galvão', AURA_ANO = 2026, AURA_ID = 'AURA-TN-TRG-2026';
-  try { console.log('%cAURA TONE%c © ' + AURA_ANO + ' ' + AURA_AUTOR + ' — todos os direitos reservados · ' + AURA_ID, 'font-weight:700;color:#ffab2e', ''); } catch (e) {}
+  /* © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-TN-TRG-2026 */
+  var AURA_VERSAO = '1.0.0', AURA_AUTOR = 'Thiago Rodrigo Galvão (Ledix Plugins)', AURA_ANO = 2026, AURA_ID = 'AURA-TN-TRG-2026';
+  try { console.log('%cAURA TONE%c ' + AURA_VERSAO + ' · © ' + AURA_ANO + ' ' + AURA_AUTOR + ' — todos os direitos reservados · ' + AURA_ID, 'font-weight:700;color:#ffab2e', ''); } catch (e) {}
   var $ = function(id){ return document.getElementById(id); };
   var FFT = 16384, PASSO = 50;
   var ctx = null, analyser = null, fonte = null, stream = null, rodando = false, modoDemo = false;
@@ -895,7 +898,7 @@ function criarMotor(opcoes){
     'Ainda sem informação suficiente.':'Not enough information yet.', 'Tríades':'Triads', 'Sétima':'7ths', 'Você está tocando':'You are playing',
     'Os acordes detectados aparecem aqui, com o grau no tom.':'Detected chords show up here, with their degree in the key.',
     'Aparecem quando o tom for identificado.':'Shown once the key is identified.',
-    'about':'AURA Tone · Ledix Plugins · © 2026 · All rights reserved', 'Fechar':'Close', 'Carregar':'Load', 'Resultado':'Result',
+    'about':'AURA Tone 1.0.0 · © 2026 Thiago Rodrigo Galvão · Ledix Plugins · All rights reserved', 'Fechar':'Close', 'Carregar':'Load', 'Resultado':'Result',
     'Analisar áudio':'Analyze audio', 'Parar':'Stop', 'Ouvir':'Listen', 'Testar':'Test', 'Parar teste':'Stop test', 'Link':'Link',
     'Gire o aparelho para a horizontal':'Rotate your device to landscape', 'rotTxt':'AURA Tone is made to be used with the phone or tablet in landscape.',
     'Usar na horizontal':'Use in landscape', 'rotIos':'On iPhone and iPad, if the screen does not rotate, turn off Rotation Lock in Control Center.',
